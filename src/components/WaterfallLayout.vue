@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import type { WaterfallItem } from "@/types";
+import type { WaterfallItem } from "@/utils/type";
 
 interface Props {
     items: WaterfallItem[];
@@ -8,21 +8,21 @@ interface Props {
 
 const props = defineProps<Props>();
 
-// 左右两列的数据和高度状态
+// 双列瀑布流数据和高度状态
 const leftColumn = ref<WaterfallItem[]>([]);
 const rightColumn = ref<WaterfallItem[]>([]);
 const leftHeight = ref(0);
 const rightHeight = ref(0);
 
-// 已处理的项目数量
+// 记录已处理的项目数量, 用于增量更新
 const processedCount = ref(0);
 
-// 增量更新算法
+// 增量更新瀑布流布局, 避免重新计算所有项目
 const updateLayout = () => {
+    // 只处理新增的项目
     const newItems = props.items.slice(processedCount.value);
 
-    console.log(`处理新增项目: ${newItems.length} 个, 总项目: ${props.items.length} 个`);
-
+    // 使用贪心算法: 总是将新项目放入高度较低的列
     newItems.forEach((item) => {
         if (leftHeight.value <= rightHeight.value) {
             leftColumn.value.push(item);
@@ -34,10 +34,9 @@ const updateLayout = () => {
     });
 
     processedCount.value = props.items.length;
-    console.log(`左列高度: ${leftHeight.value}, 右列高度: ${rightHeight.value}`);
 };
 
-// 监听 props.items 变化, 只处理新增项目
+// 监听数据变化, 触发增量布局更新
 watch(
     () => props.items.length,
     () => {

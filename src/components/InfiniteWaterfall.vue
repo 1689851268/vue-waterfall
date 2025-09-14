@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, nextTick } from "vue";
 import WaterfallLayout from "./WaterfallLayout.vue";
-import type { WaterfallItem } from "@/types";
+import type { WaterfallItem } from "@/utils/type";
 
-// 内部管理的数据
+// 瀑布流数据源
 const items = ref<WaterfallItem[]>([]);
 
-// 生成随机高度 (120-350px)
+// 生成模拟数据的随机高度 (120-350px)
 const generateRandomHeight = () => Math.floor(Math.random() * (350 - 120 + 1)) + 120;
 
-// 添加新项目的函数
+// 批量添加新卡片到数据源
 const addItems = (count: number) => {
     const currentLength = items.value.length;
     for (let i = 1; i <= count; i++) {
@@ -21,27 +21,28 @@ const addItems = (count: number) => {
     }
 };
 
-// Loading 状态和 Intersection Observer
+// 无限滚动相关状态
 const isLoading = ref(false);
 const loadingRef = ref<HTMLElement>();
 const observer = ref<IntersectionObserver>();
 
-// 自动加载数据
+// 模拟异步加载数据
 const autoLoadItems = async () => {
     if (isLoading.value) return;
 
     isLoading.value = true;
-    // 模拟网络延迟
+    // 模拟网络请求延迟
     await new Promise((resolve) => setTimeout(resolve, 1000));
     addItems(5);
     isLoading.value = false;
 
-    // 加载完成后检查是否需要继续加载
+    // 等待 DOM 更新后检查是否需要继续加载
     await nextTick();
     checkAndContinueLoading();
 };
 
-// 检查 loading 元素是否仍然可见, 如果可见则继续加载
+// 处理加载元素仍可见时的连续加载场景
+// 当数据较少时, loading 元素可能在加载完成后仍然可见, 需要继续触发加载
 const checkAndContinueLoading = () => {
     if (!loadingRef.value || isLoading.value) return;
 
@@ -49,12 +50,11 @@ const checkAndContinueLoading = () => {
     const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
 
     if (isVisible) {
-        // 如果仍然可见, 继续加载
         autoLoadItems();
     }
 };
 
-// 设置 Intersection Observer
+// 设置 Intersection Observer 监听 loading 元素可见性
 onMounted(() => {
     if (loadingRef.value) {
         observer.value = new IntersectionObserver((entries) => {
@@ -69,7 +69,7 @@ onMounted(() => {
     }
 });
 
-// 清理 observer
+// 清理资源
 onUnmounted(() => {
     if (observer.value) {
         observer.value.disconnect();
@@ -79,10 +79,10 @@ onUnmounted(() => {
 
 <template>
     <div class="infinite-waterfall">
-        <!-- 使用 WaterfallLayout 组件 -->
+        <!-- 瀑布流布局组件 -->
         <WaterfallLayout :items="items" />
 
-        <!-- Loading 图标 - 可见时自动触发加载 -->
+        <!-- 无限滚动触发器 -->
         <div ref="loadingRef" class="loading-container">
             <div class="loading-spinner">
                 <div class="spinner"></div>
