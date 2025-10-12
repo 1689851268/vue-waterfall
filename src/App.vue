@@ -1,26 +1,22 @@
 <script setup lang="ts">
-import InfiniteWaterfall from "./components/InfiniteWaterfall.vue";
+import VideoFeed from "@/views/VideoFeed/index.vue";
 </script>
 
 <template>
-    <div class="app">
-        <h1>双列瀑布流</h1>
-
-        <InfiniteWaterfall />
-    </div>
+    <VideoFeed />
 </template>
 
-<style scoped>
-.app {
-    min-height: 100vh;
-    background: #fafafa;
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-h1 {
-    text-align: center;
-    padding: 20px 0;
-    margin: 0;
-    color: #333;
-    font-size: 24px;
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
 }
 </style>
